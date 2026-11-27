@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SP Nexus — Bookkeeping Workspace</title>
+<style>
+  :root { --forest:#1A3A32; --beige:#F3EBE0; --ivory:#FAF6F0; --ink:#152924; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: var(--ivory); color: var(--ink); margin: 0; padding: 1rem; }
+  header { background: var(--forest); color: var(--beige); padding: 1rem 1.25rem; margin: -1rem -1rem 1.5rem; }
+  h1 { margin: 0; font-size: 1.4rem; }
+  .section { background: white; border: 1px solid #e5e0d8; border-radius: 8px; padding: 1rem; margin-bottom: 1.25rem; }
+  .section h2 { margin: 0 0 0.5rem; color: var(--forest); font-size: 1.15rem; }
+  .desc { color: #5a6a65; font-size: 0.9rem; margin-bottom: 0.75rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th, td { border: 1px solid #e5e0d8; padding: 0.4rem 0.5rem; text-align: left; }
+  th { background: var(--beige); font-weight: 600; }
+  input, select { width: 100%; box-sizing: border-box; padding: 0.3rem; border: 1px solid #ccc; border-radius: 4px; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .actions { margin-top: 0.75rem; }
+  button { background: var(--forest); color: var(--beige); border: none; padding: 0.45rem 0.8rem; border-radius: 4px; cursor: pointer; margin-right: 0.4rem; }
+  button.secondary { background: #6b7280; }
+  .totals { font-weight: 700; background: #f8f6f2; }
+  @media print {
+    body { background: white; padding: 0; }
+    header, .no-print, .actions, button { display: none !important; }
+    .section { border: none; page-break-inside: avoid; margin: 0 0 1.5rem; }
+    .print-only { display: block !important; }
+    table { page-break-inside: auto; }
+    tr { page-break-inside: avoid; }
+  }
+  .print-only { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>SP Nexus — Bookkeeping Workspace</h1>
+  <p style="margin:0.25rem 0 0;font-size:0.9rem;">Safari VTC (Pty) Ltd · Client ref SPN-BK-006 · Basic Bookkeeping R1,500/month · November 2026 · Assigned: Patricia · Editable</p>
+</header>
+
+<div class="section" id="summary">
+  <h2>Monthly Financial Summary</h2>
+  <p class="desc print-only">SP Nexus (Pty) Ltd · Safari VTC (Pty) Ltd · SPN-BK-006 · November 2026</p>
+  <p class="desc">Calculated from the ledgers below. Figures update as you edit.</p>
+  <table>
+    <tr><td>Total income</td><td class="num" id="sumIncome">R0.00</td></tr>
+    <tr><td>Total expenses</td><td class="num" id="sumExpense">R0.00</td></tr>
+    <tr class="totals"><td>Net movement</td><td class="num" id="sumNet">R0.00</td></tr>
+  </table>
+  <div class="actions no-print"><button onclick="printSection('summary')">Print / Save PDF — Summary</button></div>
+</div>
+
+<div class="section" id="income">
+  <h2>Income Ledger</h2>
+  <p class="desc">Record income received. Amounts must be numbers.</p>
+  <table id="incomeTable">
+    <thead><tr><th>Date</th><th>Description</th><th>Amount (ZAR)</th><th>Category</th><th>Notes</th><th class="no-print"></th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <div class="actions no-print">
+    <button onclick="addRow('income')">Add income</button>
+    <button onclick="printSection('income')">Print / Save PDF — Income</button>
+  </div>
+</div>
+
+<div class="section" id="expense">
+  <h2>Expense Ledger</h2>
+  <p class="desc">Record operating expenses. Amounts must be numbers. Asset purchases belong in the Asset Register, not here.</p>
+  <table id="expenseTable">
+    <thead><tr><th>Date</th><th>Description</th><th>Amount (ZAR)</th><th>Category</th><th>Notes</th><th class="no-print"></th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <div class="actions no-print">
+    <button onclick="addRow('expense')">Add expense</button>
+    <button onclick="printSection('expense')">Print / Save PDF — Expenses</button>
+  </div>
+</div>
+
+<div class="section" id="bank">
+  <h2>Bank & Reconciliation Records</h2>
+  <p class="desc">Match bank statement lines. Status remains unreconciled until evidence is attached.</p>
+  <table id="bankTable">
+    <thead><tr><th>Date</th><th>Description</th><th>Amount</th><th>Reference</th><th>Status</th><th class="no-print"></th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <div class="actions no-print">
+    <button onclick="addRow('bank')">Add bank line</button>
+    <button onclick="printSection('bank')">Print / Save PDF — Bank</button>
+  </div>
+</div>
+
+<div class="section" id="missing">
+  <h2>Missing Documents Log</h2>
+  <p class="desc">Items still required for complete reconciliation.</p>
+  <table id="missingTable">
+    <thead><tr><th>Item</th><th>Required for</th><th>Status</th><th>Notes</th><th class="no-print"></th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <div class="actions no-print">
+    <button onclick="addRow('missing')">Add item</button>
+    <button onclick="printSection('missing')">Print / Save PDF — Missing Docs</button>
+  </div>
+</div>
+
+<div class="section" id="categories">
+  <h2>Categories</h2>
+  <p class="desc">Editable category list used in the ledgers.</p>
+  <table id="catTable">
+    <thead><tr><th>Category</th><th>Type</th><th class="no-print"></th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <div class="actions no-print">
+    <button onclick="addRow('cat')">Add category</button>
+    <button onclick="printSection('categories')">Print / Save PDF — Categories</button>
+  </div>
+</div>
+
+<script>
+const money = n => 'R' + (Number(n)||0).toLocaleString('en-ZA', {minimumFractionDigits:2, maximumFractionDigits:2});
+
+const data = {
+  income: [
+    {date:'2026-10-23', desc:'R252k funding stream (separate — not director loan)', amount:251000, cat:'Funding', notes:'Confirm exact credit on SA statement'}
+  ],
+  expense: [
+    {date:'2026-11-02', desc:'Amani service — Suzuki', amount:8700, cat:'Vehicle Maintenance', notes:'INV-612'},
+    {date:'2026-11-02', desc:'Amani service — Hyundai', amount:2000, cat:'Vehicle Maintenance', notes:'INV-613'},
+    {date:'2026-11-03', desc:'Malaya re-reg', amount:1868, cat:'Vehicle Compliance', notes:''},
+    {date:'2026-11-03', desc:'Malaya re-reg', amount:1956, cat:'Vehicle Compliance', notes:''}
+  ],
+  bank: [
+    {date:'2026-10-27', desc:'Director loan advance received', amount:27645, ref:'FUND-DL-26OCT', status:'Verified — actual ZAR'},
+    {date:'2026-10-30', desc:'Director loan advance received', amount:6738, ref:'FUND-DL-30OCT', status:'Verified — actual ZAR'},
+    {date:'2026-11-05', desc:'Director loan advance received', amount:5200, ref:'FUND-DL-03NOV', status:'Verified — actual ZAR'}
+  ],
+  missing: [
+    {item:'FNB Gold Business Account statements Oct–Nov 2026', required:'Full reconciliation & loan balance', status:'Outstanding', notes:'Blocking item'},
+    {item:'Evidence for 9 Nov & 17 Nov repayments', required:'Director loan', status:'Outstanding', notes:'Do not deduct until verified'}
+  ],
+  categories: [
+    {name:'Vehicle Maintenance', type:'Expense'},
+    {name:'Vehicle Compliance', type:'Expense'},
+    {name:'Funding', type:'Income'},
+    {name:'Director Loan', type:'Balance sheet'}
+  ]
+};
+
+function render() {
+  renderTable('incomeTable', data.income, ['date','desc','amount','cat','notes'], true);
+  renderTable('expenseTable', data.expense, ['date','desc','amount','cat','notes'], true);
+  renderTable('bankTable', data.bank, ['date','desc','amount','ref','status'], false);
+  renderTable('missingTable', data.missing, ['item','required','status','notes'], false);
+  renderTable('catTable', data.categories, ['name','type'], false);
+  calcSummary();
+}
+
+function renderTable(tableId, rows, fields, isMoney) {
+  const tbody = document.querySelector('#' + tableId + ' tbody');
+  tbody.innerHTML = '';
+  rows.forEach((row, i) => {
+    const tr = document.createElement('tr');
+    fields.forEach(f => {
+      const td = document.createElement('td');
+      const input = document.createElement(f === 'amount' ? 'input' : 'input');
+      input.value = row[f] ?? '';
+      if (f === 'amount') { input.type = 'number'; input.step = '0.01'; input.className = 'num'; }
+      input.oninput = () => { row[f] = f === 'amount' ? Number(input.value) : input.value; calcSummary(); };
+      td.appendChild(input);
+      tr.appendChild(td);
+    });
+    const del = document.createElement('td');
+    del.className = 'no-print';
+    const btn = document.createElement('button');
+    btn.textContent = '×';
+    btn.className = 'secondary';
+    btn.onclick = () => { rows.splice(i,1); render(); };
+    del.appendChild(btn);
+    tr.appendChild(del);
+    tbody.appendChild(tr);
+  });
+}
+
+function calcSummary() {
+  const inc = data.income.reduce((s,r) => s + (Number(r.amount)||0), 0);
+  const exp = data.expense.reduce((s,r) => s + (Number(r.amount)||0), 0);
+  document.getElementById('sumIncome').textContent = money(inc);
+  document.getElementById('sumExpense').textContent = money(exp);
+  document.getElementById('sumNet').textContent = money(inc - exp);
+}
+
+function addRow(type) {
+  if (type === 'income') data.income.push({date:'', desc:'', amount:0, cat:'', notes:''});
+  if (type === 'expense') data.expense.push({date:'', desc:'', amount:0, cat:'', notes:''});
+  if (type === 'bank') data.bank.push({date:'', desc:'', amount:0, ref:'', status:'Unreconciled'});
+  if (type === 'missing') data.missing.push({item:'', required:'', status:'Outstanding', notes:''});
+  if (type === 'cat') data.categories.push({name:'', type:'Expense'});
+  render();
+}
+
+function printSection(id) {
+  const sections = document.querySelectorAll('.section');
+  sections.forEach(s => s.style.display = (s.id === id) ? 'block' : 'none');
+  window.print();
+  sections.forEach(s => s.style.display = 'block');
+}
+
+render();
+</script>
+</body>
+</html>
