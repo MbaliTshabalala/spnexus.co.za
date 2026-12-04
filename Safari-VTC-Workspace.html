@@ -1,0 +1,17 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Safari VTC bookkeeping · SP Nexus</title><style>:root{--green:#143528;--cream:#F3EBDD}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;color:var(--green);background:#f7f4ee}header{background:var(--green);color:var(--cream);padding:1rem 1.2rem}h1{margin:0;font-weight:500;font-size:1.35rem}.sub{opacity:.85;font-size:.85rem;margin-top:.25rem}nav{display:flex;gap:.4rem;flex-wrap:wrap;padding:.75rem 1rem;background:#fff;border-bottom:1px solid #e6dfd2;position:sticky;top:0}button{background:var(--green);color:var(--cream);border:0;padding:.45rem .7rem;cursor:pointer;font-size:.82rem}button.ghost{background:#fff;color:var(--green);border:1px solid var(--green)}.wrap{padding:1rem}table{width:100%;border-collapse:collapse;background:#fff;font-size:.78rem}th,td{border-bottom:1px solid #e6dfd2;padding:.35rem .4rem;text-align:left;vertical-align:top}th{background:var(--cream)}.note{font-size:.8rem;color:#5c6b64;margin:.4rem 0 1rem}@media print{nav,.noprint{display:none!important}}</style></head><body><header><h1>SP Nexus · Safari VTC bookkeeping</h1><p class="sub">SPN-BK-006 · SP Nexus (PTY) LTD · 2026/676128/07 · Where business meets possibility · November remains open</p></header><nav class="noprint"><button type="button" onclick="loadData()">Load latest transactions</button><button type="button" class="ghost" onclick="window.print()">Print / Save PDF</button><a href="/" style="margin-left:.5rem;align-self:center;color:#143528">Back to SP Nexus</a></nav><div class="wrap"><p class="note">Business FNB transactions from the reconciled sort. Director loan is funding, not sales. Items under REVIEW need client confirmation.</p><div id="sum"></div><table id="t"><thead><tr><th>ID</th><th>Date</th><th>Description</th><th>Class</th><th>Category</th><th>Amount (R)</th></tr></thead><tbody></tbody></table></div><script>
+async function loadData(){
+  const r=await fetch('data/safari-vtc-transactions.json');
+  const d=await r.json();
+  const tb=document.querySelector('#t tbody');
+  tb.innerHTML='';
+  let bi=0,bo=0;
+  (d.transactions||[]).forEach(function(x){
+    if(x.class==='BUSINESS'){ if(x.amount>0) bi+=x.amount; else bo+=-x.amount; }
+    const tr=document.createElement('tr');
+    tr.innerHTML='<td>'+x.id+'</td><td>'+x.date+'</td><td>'+x.desc+'</td><td>'+x.class+'</td><td>'+x.category+'</td><td>'+(x.amount>=0?'+':'')+Number(x.amount).toLocaleString('en-ZA',{minimumFractionDigits:2})+'</td>';
+    tb.appendChild(tr);
+  });
+  document.getElementById('sum').innerHTML='<p><strong>Business income (sample rows in this feed):</strong> R'+bi.toLocaleString('en-ZA',{minimumFractionDigits:2})+' · <strong>Business outflows (sample):</strong> R'+bo.toLocaleString('en-ZA',{minimumFractionDigits:2})+'</p><p class="note">Full 123-line ledger is in the client pack and staff portal. This page lists the published feed.</p>';
+}
+loadData();
+</script></body></html>
